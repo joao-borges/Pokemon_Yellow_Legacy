@@ -5,35 +5,17 @@ DisplayPokemonCenterDialogue_::
 	call CheckPikachuFollowingPlayer
 	jr z, .regularCenter
 	ld hl, LooksContentText ; if pikachu is sleeping, don't heal
-	call PrintText
-	ret
+	jr .notHealing
 .regularCenter
-	call SaveScreenTilesToBuffer1 ; save screen
-	CheckEvent EVENT_FIRST_POKECENTER
-	jr nz, .skiptext1
-	ld hl, PokemonCenterWelcomeText
-	call PrintText
 	ld a, [wPartyCount]
 	and a
-	jp z, .naotenho
-	ld hl, wd72e
-	bit 2, [hl]
-	set 1, [hl]
-	set 2, [hl]
-	jr nz, .skipShallWeHealYourPokemon
-	ld hl, ShallWeHealYourPokemonText
+	jr nz, .healParty
+	ld hl, TemPokemonOuNao
+.notHealing
+; the caller closes the text display without waiting, so wait here
 	call PrintText
-.skipShallWeHealYourPokemon
-	call YesNoChoicePokeCenter ; yes/no menu
-	call UpdateSprites
-	ld a, [wCurrentMenuItem]
-	and a
-	jp nz, .declinedHealing ; if the player chose No
-	jr .skipHealingText
-.skiptext1
-	ld hl, ShallWeHealYourPokemonFastText
-	call PrintText
-.skipHealingText
+	jp WaitForTextScrollButtonPress
+.healParty
 	call SetLastBlackoutMap
 	callfar IsStarterPikachuInOurParty
 	jr nc, .notHealingPlayerPikachu
@@ -47,11 +29,6 @@ DisplayPokemonCenterDialogue_::
 	call LoadCurrentMapView
 	call Delay3
 	call UpdateSprites
-	CheckEvent EVENT_FIRST_POKECENTER
-	jr nz, .skiptext2
-	ld hl, NeedYourPokemonText
-	call PrintText
-.skiptext2
 	ld c, 34
 	call DelayFrames
 	call CheckPikachuFollowingPlayer
@@ -84,16 +61,7 @@ DisplayPokemonCenterDialogue_::
 .doNotReturnPikachu
 	lb bc, 1, 0
 	call Func_6ebb
-	CheckEvent EVENT_FIRST_POKECENTER
-	jr nz, .FightingFitShort
-	ld hl, PokemonFightingFitText
-	call PrintText
-	; jp .skiptext3
-.FightingFitShort
 	call UpdateSprites
-	; ld hl, PokemonFightingFitShortText
-	; call PrintText
-; .skiptext3
 	callfar IsStarterPikachuInOurParty
 	jr nc, .notInParty
 	lb bc, 15, 0
@@ -112,23 +80,10 @@ DisplayPokemonCenterDialogue_::
 	call DelayFrames
 	call UpdateSprites
 	call LoadFontTilePatterns
-	jr .done
-.declinedHealing
-	call LoadScreenTilesFromBuffer1 ; restore screen
-	jr .skipEventFirstPokecenter
-.done
-	SetEvent EVENT_FIRST_POKECENTER
-.skipEventFirstPokecenter
-	ld hl, PokemonCenterFarewellText
-	call PrintText
-	call UpdateSprites
+	SetEvent EVENT_FIRST_POKECENTER ; not read anymore, but the original ROM does if the save is moved back to it
 	ld a, PLAYER_DIR_DOWN
 	ld [wPlayerMovingDirection], a
 	ret
-
-.naotenho
-	ld hl, TemPokemonOuNao
-	jp PrintText
 	
 TemPokemonOuNao:
 	text_far _TemPokemonOuNao
@@ -158,39 +113,6 @@ Func_6ebb:
 	ldh [hSpriteImageIndex], a
 	call SpriteFunc_34a1
 	ret
-
-PokemonCenterWelcomeText:
-	text_far _PokemonCenterWelcomeText
-	text_end
-
-ShallWeHealYourPokemonText:
-	text_pause
-	text_far _ShallWeHealYourPokemonText
-	text_end
-
-ShallWeHealYourPokemonFastText:
-	text_far _ShallWeHealYourPokemonText
-	text_pause
-	text_end
-
-NeedYourPokemonText:
-	text_far _NeedYourPokemonText
-	text_end
-
-PokemonFightingFitText:
-	text_far _PokemonFightingFitText
-	text_end
-
-; PokemonFightingFitShortText:
-; 	text_far _PokemonFightingFitShortText
-; 	text_pause
-; 	text_end
-
-PokemonCenterFarewellText:
-	; text_pause
-	text_far _PokemonCenterFarewellText
-	text_pause
-	text_end
 
 LooksContentText:
 	text_far _LooksContentText

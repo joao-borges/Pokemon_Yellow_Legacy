@@ -1248,7 +1248,7 @@ _BoostedText::
 	text_end
 
 _ExpPointsText::
-	text_decimal wExpAmountGained, 2, 4
+	text_decimal wExpAmountGained, 2, 5 ; local tweak: 5 digits (x5 exp reaches 5 digits)
 	text " EXP. Points!"
 	prompt
 

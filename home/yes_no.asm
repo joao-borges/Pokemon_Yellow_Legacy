@@ -18,14 +18,6 @@ InitYesNoTextBoxParameters::
 	lb bc, 8, 15
 	ret
 
-YesNoChoicePokeCenter::
-	call SaveScreenTilesToBuffer1
-	ld a, HEAL_CANCEL_MENU
-	ld [wTwoOptionMenuID], a
-	hlcoord 11, 6
-	lb bc, 8, 12
-	jr DisplayYesNoChoice
-
 DisplayYesNoChoice::
 	ld a, TWO_OPTION_MENU
 	ld [wTextBoxID], a

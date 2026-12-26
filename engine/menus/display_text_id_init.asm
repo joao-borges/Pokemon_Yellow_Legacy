@@ -5,6 +5,17 @@ DisplayTextIDInit::
 	ld a, [wAutoTextBoxDrawingControl]
 	bit 0, a
 	jr nz, .skipDrawingTextBoxBorder
+; talking to the nurse of a pokemon center heals without any text
+	ldh a, [hSpriteIndexOrTextID]
+	dec a ; the nurse is the first sprite of every pokemon center
+	jr nz, .notNurse
+	ld a, [wTextPredefFlag]
+	bit 0, a
+	jr nz, .notNurse
+	ld a, [wSprite01StateData1PictureID]
+	cp SPRITE_NURSE
+	jr z, .skipDrawingTextBoxBorder
+.notNurse
 	ldh a, [hSpriteIndexOrTextID] ; text ID (or sprite ID)
 	and a
 	jr nz, .notStartMenu

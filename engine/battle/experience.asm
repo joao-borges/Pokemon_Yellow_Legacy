@@ -2,11 +2,16 @@ GainExperience:
 	ld a, [wLinkState]
 	cp LINK_STATE_BATTLING
 	ret z ; return if link battle
+	ld a, [wBoostExpByExpAll] ;load in a if the EXP All is being used
+	and a ;check wBoostExpByExpAll value
+	jr z, .divideExp ; local tweak: not using EXP All, so skip the total pool calculation
+	call CalcPartyExpShare ; local tweak: compute the total party pool (base exp still undivided) into wExpAmountGained before the divide
+.divideExp
 	call DivideExpDataByNumMonsGainingExp
 	ld a, [wBoostExpByExpAll] ;load in a if the EXP All is being used
-	ld hl, WithExpAllText ; this is preparing the text to show
 	and a ;check wBoostExpByExpAll value
 	jr z, .skipExpAll ; if wBoostExpByExpAll is zero, we are not using it, so we don't show anything and keep going on
+	ld hl, WithExpAllText
 	call PrintText ; if the code reaches this point it means we have the Exp.All, so show the message
 .skipExpAll
 	ld hl, wPartyMon1
@@ -60,18 +65,7 @@ GainExperience:
 	inc de
 	jr .gainStatExpLoop
 .statExpDone
-	xor a
-	ldh [hMultiplicand], a
-	ldh [hMultiplicand + 1], a
-	ld a, [wEnemyMonBaseExp]
-	ldh [hMultiplicand + 2], a
-	ld a, [wEnemyMonLevel]
-	ldh [hMultiplier], a
-	call Multiply
-	ld a, 7
-	ldh [hDivisor], a
-	ld b, 4
-	call Divide
+	call CalcBaseExpGain ; local tweak: shared with the party message
 	ld hl, wPartyMon1OTID - (wPartyMon1DVs - 1)
 	add hl, de
 	ld b, [hl] ; party mon OTID
@@ -92,6 +86,7 @@ GainExperience:
 	ld a, [wIsInBattle]
 	dec a ; is it a trainer battle?
 	call nz, BoostExp ; if so, boost exp
+	call QuintupleExp ; local tweak: all battle exp x5 (after the boosts)
 	inc hl
 	inc hl
 	inc hl
@@ -395,6 +390,59 @@ DivideExpDataByNumMonsGainingExp:
 	ld [hli], a
 	dec c
 	jr nz, .divideLoop
+	ret
+
+; local tweak: base exp * enemy level / 7 into hQuotient (3 low bytes); preserves de
+CalcBaseExpGain:
+	xor a
+	ldh [hMultiplicand], a
+	ldh [hMultiplicand + 1], a
+	ld a, [wEnemyMonBaseExp]
+	ldh [hMultiplicand + 2], a
+	ld a, [wEnemyMonLevel]
+	ldh [hMultiplier], a
+	call Multiply
+	ld a, 7
+	ldh [hDivisor], a
+	ld b, 4
+	jp Divide
+
+; local tweak: total party pool (base exp * level / 7, trainer boost, then x5, not divided by party size) into wExpAmountGained, for the "Party gained" message; called before DivideExpDataByNumMonsGainingExp, so the base exp is still undivided; traded 1.5x is not included
+CalcPartyExpShare:
+	call CalcBaseExpGain
+	ld a, [wIsInBattle]
+	dec a ; is it a trainer battle?
+	call nz, BoostExp
+	call QuintupleExp
+	ldh a, [hQuotient + 2]
+	ld [wExpAmountGained], a
+	ldh a, [hQuotient + 3]
+	ld [wExpAmountGained + 1], a
+	ret
+
+; multiplies exp (hQuotient + 2, 3) by 5; preserves hl, 16-bit result cannot overflow (max 8194 -> 40970)
+QuintupleExp:
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	add c
+	ldh [hQuotient + 3], a ; low byte x2
+	ld a, b
+	adc b
+	ldh [hQuotient + 2], a ; high byte x2
+	ldh a, [hQuotient + 3]
+	add a
+	ldh [hQuotient + 3], a ; low byte x4
+	ldh a, [hQuotient + 2]
+	adc a
+	ldh [hQuotient + 2], a ; high byte x4
+	ldh a, [hQuotient + 3]
+	add c
+	ldh [hQuotient + 3], a ; + original low = x5
+	ldh a, [hQuotient + 2]
+	adc b
+	ldh [hQuotient + 2], a ; + original high = x5
 	ret
 
 ; multiplies exp by 1.5

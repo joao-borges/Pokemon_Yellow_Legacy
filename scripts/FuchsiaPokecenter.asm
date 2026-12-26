@@ -46,10 +46,13 @@ FuchsiaPokecenterNurseText:
 	farcall DisplayPokemonCenterDialogue_
 	ld a, [wGameStage] ; Check if player has beat the game
 	and a
-	jr z, .done
+	jr nz, .postGame
+	inc a
+	ld [wDoNotWaitForButtonPressAfterDisplayingText], a ; no text to read after healing
+	jr .done
+.postGame
 	CheckEvent EVENT_BEAT_NURSE_JOY
 	jr nz, .NotFirstBattle
-	farcall NewPageButtonPressCheck
 	ld a, PLAYER_DIR_UP
 	ld [wPlayerMovingDirection], a
 	ld hl, NurseJoyPreBattleText
@@ -76,7 +79,6 @@ FuchsiaPokecenterNurseText:
 .done
 	jp TextScriptEnd
 .NotFirstBattle
-	farcall NewPageButtonPressCheck
 	ld a, PLAYER_DIR_UP
 	ld [wPlayerMovingDirection], a
 	ld hl, NurseJoyPreBattleText2

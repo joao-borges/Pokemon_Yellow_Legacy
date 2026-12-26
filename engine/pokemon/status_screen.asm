@@ -506,6 +506,7 @@ StatusScreen2:
 	call GetMonName
 	hlcoord 9, 1
 	call PlaceString
+	call StatusScreen_PrintEvolveLevel ; row 2: "EVOLVE:L##" if it evolves by level
 	ld a, $1
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3
@@ -617,3 +618,54 @@ DVParse:
 	pop bc
 	pop hl
 	ret
+
+; Prints "EVOLVE:L<level>" at row 2 for the first EVOLVE_LEVEL entry of [wMonHIndex].
+; Stone/trade-only and non-evolving species print nothing (row stays blank).
+; EvosMovesPointerTable is in another bank, so every byte is read with GetFarByte.
+StatusScreen_PrintEvolveLevel:
+	ld a, [wMonHIndex]
+	dec a
+	ld l, a
+	ld h, 0
+	add hl, hl
+	ld de, EvosMovesPointerTable
+	add hl, de
+	ld a, BANK(EvosMovesPointerTable)
+	call GetFarByte
+	ld e, a
+	inc hl
+	ld a, BANK(EvosMovesPointerTable)
+	call GetFarByte
+	ld h, a
+	ld l, e ; hl = this species' evolution list
+.loop
+	ld a, BANK(EvosMovesPointerTable)
+	call GetFarByte
+	and a
+	ret z ; no more evolutions
+	cp EVOLVE_LEVEL
+	jr z, .found
+	inc hl
+	inc hl
+	inc hl ; skip type and 2 more bytes (trade entry is 3 bytes)
+	cp EVOLVE_ITEM
+	jr nz, .loop
+	inc hl ; item entries are 4 bytes
+	jr .loop
+.found
+	inc hl
+	ld a, BANK(EvosMovesPointerTable)
+	call GetFarByte
+	ld [wd11e], a
+	hlcoord 9, 2
+	ld de, StatusScreenEvolveText
+	call PlaceString
+	hlcoord 15, 2
+	ld a, "<LV>"
+	ld [hli], a
+	ld de, wd11e
+	lb bc, LEFT_ALIGN | 1, 2
+	jp PrintNumber
+
+StatusScreenEvolveText:
+	db "EVOLVE@"

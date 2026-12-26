@@ -168,44 +168,9 @@ _HMCantDeleteText::
 	line "can't be deleted!"
 	prompt
 
-_PokemonCenterWelcomeText::
-	text "Welcome to our"
-	line "#MON CENTER!"
-
-	para "We heal your"
-	line "#MON back to"
-	cont "perfect health!"
-	prompt
-
-_ShallWeHealYourPokemonText::
-	text "Shall we heal your"
-	line "#MON?"
-	done
-
-_NeedYourPokemonText::
-	text "OK. We'll need"
-	line "your #MON."
-	done
-
 _TemPokemonOuNao::
 	text "You don't have"
 	line "any #MON!"
-	done
-
-_PokemonFightingFitText::
-	text "Thank you!"
-	line "Your #MON are"
-	cont "fighting fit!"
-	prompt
-
-; _PokemonFightingFitShortText::
-; 	text "Your #MON are"
-; 	line "fighting fit!"
-; 	done
-
-_PokemonCenterFarewellText::
-	text "We hope to see"
-	line "you again!"
 	done
 
 _LooksContentText::

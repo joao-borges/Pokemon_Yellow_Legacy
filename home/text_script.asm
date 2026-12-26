@@ -173,7 +173,7 @@ DisplayPokemonCenterDialogue::
 
 	inc hl
 	homecall DisplayPokemonCenterDialogue_
-	jp AfterDisplayingTextID
+	jp HoldTextDisplayOpen
 
 DisplaySafariGameOverText::
 	callfar PrintSafariGameOverText

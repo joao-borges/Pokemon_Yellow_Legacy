@@ -854,33 +854,68 @@ FaintEnemyPokemon:
 	ld [wBattleResult], a
 	ld b, EXP_ALL
 	call IsItemInBag
-	push af
-	jr z, .giveExpToMonsThatFought ; if no exp all, then jump
+	jr nz, .hasExpAll ; local tweak: exp all is in the bag, see below
 
-; the player has exp all
-; first, we halve the values that determine exp gain
-; the enemy mon base stats are added to stat exp, so they are halved
-; the base exp (which determines normal exp) is also halved
-	ld hl, wEnemyMonBaseStats
-	ld b, NUM_STATS + 2
-.halveExpDataLoop
-	srl [hl]
-	inc hl
-	dec b
-	jr nz, .halveExpDataLoop
-
-; give exp (divided evenly) to the mons that actually fought in battle against the enemy mon that has fainted
-; if exp all is in the bag, this will be only be half of the stat exp and normal exp, due to the above loop
-.giveExpToMonsThatFought
+; no exp all: give exp (divided evenly) to the mons that actually fought in battle against the enemy mon that has fainted
 	xor a
 	ld [wBoostExpByExpAll], a
 	callfar GainExperience
+	ret
+
+; local tweak: the player has exp all
+; the values are not halved any more; GainExperience divides the enemy mon base stats, catch rate and base exp
+; in place (DivideExpDataByNumMonsGainingExp), so the party pass below would divide the already-divided values.
+; save the 7 bytes on the stack, then restore them before the party pass, so both passes start from the full values.
+; the stack is balanced: 4 pushes here and 4 pops after the fighters' pass; the no exp all path pushes nothing
+.hasExpAll
+	ld hl, wEnemyMonBaseStats
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	push bc ; base stats 0 and 1
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	push bc ; base stats 2 and 3
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	push bc ; base stat 4 and catch rate
+	ld a, [hl]
+	push af ; base exp (the flags pushed with it are never read back)
+
+; give exp (divided evenly) to the mons that actually fought in battle against the enemy mon that has fainted
+; local tweak: this uses the full values, the saved bytes are restored after this call
+	xor a
+	ld [wBoostExpByExpAll], a
+	callfar GainExperience
+
+; local tweak: restore the 7 saved bytes, in reverse order of the pushes, so the party pass uses the full values
+	ld hl, wEnemyMonBaseExp
 	pop af
-	ret z ; return if no exp all
+	ld [hld], a ; base exp
+	pop bc
+	ld a, c
+	ld [hld], a ; catch rate
+	ld a, b
+	ld [hld], a ; base stat 4
+	pop bc
+	ld a, c
+	ld [hld], a ; base stat 3
+	ld a, b
+	ld [hld], a ; base stat 2
+	pop bc
+	ld a, c
+	ld [hld], a ; base stat 1
+	ld a, b
+	ld [hl], a ; base stat 0
 
 ; the player has exp all
 ; now, set the gain exp flag for every party member
-; half of the total stat exp and normal exp will divided evenly amongst every party member
+; the full total stat exp and normal exp will be divided evenly amongst every party member
 	ld a, $1
 	ld [wBoostExpByExpAll], a
 	ld a, [wPartyCount]
@@ -983,6 +1018,19 @@ TrainerBattleVictory:
 	call DelayFrames
 	call PrintEndBattleText
 ; win money
+; local tweak: trainer battles pay at least 5000 (BCD $00 $50 $00), so the printed amount is the paid amount
+	ld a, [wAmountMoneyWon]
+	and a
+	jr nz, .minimumMoneyDone ; first byte nonzero means at least 10000
+	ld a, [wAmountMoneyWon + 1]
+	cp $50
+	jr nc, .minimumMoneyDone ; 5000 or more, keep the computed prize
+	xor a
+	ld [wAmountMoneyWon], a
+	ld [wAmountMoneyWon + 2], a
+	ld a, $50
+	ld [wAmountMoneyWon + 1], a
+.minimumMoneyDone
 	ld hl, MoneyForWinningText
 	call PrintText
 	ld de, wPlayerMoney + 2

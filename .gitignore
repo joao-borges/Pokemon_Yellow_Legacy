@@ -18,6 +18,7 @@
 # *.map
 pokeyellow.map
 pokeyellow_debug.map
+pokeyellow_vc.map
 
 *.sym
 

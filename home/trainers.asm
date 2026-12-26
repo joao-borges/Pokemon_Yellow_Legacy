@@ -106,7 +106,9 @@ TalkToTrainer::
 .trainerNotYetFought
 	ld a, $4
 	call ReadTrainerHeaderInfo     ; print before battle text
-	call PrintText
+	ld a, [wFlags_0xcd60]
+	rrca ; carry = bit 0
+	call nc, PrintText             ; go straight to battle if the trainer saw the player
 	ld a, $a
 	call ReadTrainerHeaderInfo     ; read end battle text (2)
 	push de
@@ -159,7 +161,8 @@ ENDC
 	inc [hl]      ; increment map script index (next script function is usually DisplayEnemyTrainerTextAndStartBattle)
 	ret
 
-; display the before battle text after the enemy trainer has walked up to the player's sprite
+; start the battle after the enemy trainer has walked up to the player's sprite
+; DisplayTextID is only called to run TalkToTrainer, so there is no text box and no wait
 DisplayEnemyTrainerTextAndStartBattle::
 	ld a, [wd730]
 	and $1
@@ -167,7 +170,11 @@ DisplayEnemyTrainerTextAndStartBattle::
 	ld [wJoyIgnore], a
 	ld a, [wSpriteIndex]
 	ldh [hSpriteIndexOrTextID], a
+	ld a, TRUE
+	ld [wAutoTextBoxDrawingControl], a
+	ld [wDoNotWaitForButtonPressAfterDisplayingText], a
 	call DisplayTextID
+	call EnableAutoTextBoxDrawing
 	; fall through
 
 StartTrainerBattle::

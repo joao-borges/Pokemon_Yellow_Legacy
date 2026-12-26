@@ -2331,8 +2331,13 @@ wPlayerGender::
 	; $00 = male
 	; $01 = female
 		ds 1
+
+wWildEncountersOff::
+	; $00 = random wild encounters on
+	; $01 = off (OPTION menu); any other value counts as on
+		ds 1
 	
-	ds 54 ; unused
+	ds 53 ; unused
 
 wObtainedHiddenItemsFlags:: flag_array 112
 

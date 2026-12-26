@@ -105,6 +105,7 @@ MainMenu:
 .pressedA
 	call GBPalWhiteOutWithDelay3
 	call ClearScreen
+	call RefreshSavedMapPointers
 	ld a, PLAYER_DIR_DOWN
 	ld [wPlayerDirection], a
 	ld c, 10
@@ -121,6 +122,63 @@ MainMenu:
 	set 2, [hl] ; fly warp or dungeon warp
 	call PrepareForSpecialWarp
 	jp SpecialEnterMap
+
+; The save file holds ROM addresses of the map the player saved in, and LoadMapHeader
+; uses them as they are when continuing. Read them again from the ROM, so that a save
+; made with another build of the ROM works. Everything else stays as saved.
+RefreshSavedMapPointers:
+	ld hl, MapHeaderBanks
+	ld a, [wCurMap]
+	ld c, a
+	ld b, 0
+	add hl, bc
+	ld de, hMapROMBank
+	ld bc, 1
+	ld a, BANK(MapHeaderBanks)
+	call FarCopyData
+	call GetMapHeaderPointer
+	ld de, wCurMapHeader
+	ld bc, wCurMapHeaderEnd - wCurMapHeader
+	call .copyFromMapBank
+	ld a, $ff
+	ld [wNorthConnectedMap], a
+	ld [wSouthConnectedMap], a
+	ld [wWestConnectedMap], a
+	ld [wEastConnectedMap], a
+; hl = connection data, only present for the connected directions, in this order
+	ld a, [wCurMapConnections]
+	bit NORTH_F, a
+	ld de, wNorthConnectionHeader
+	call nz, .copyConnectionHeader
+	ld a, [wCurMapConnections]
+	bit SOUTH_F, a
+	ld de, wSouthConnectionHeader
+	call nz, .copyConnectionHeader
+	ld a, [wCurMapConnections]
+	bit WEST_F, a
+	ld de, wWestConnectionHeader
+	call nz, .copyConnectionHeader
+	ld a, [wCurMapConnections]
+	bit EAST_F, a
+	ld de, wEastConnectionHeader
+	call nz, .copyConnectionHeader
+	ld hl, Tilesets
+	ld bc, 12 ; size of a tileset header
+	ld a, [wCurMapTileset]
+	call AddNTimes
+	ld de, wTilesetBank
+	ld bc, wGrassTile + 1 - wTilesetBank
+	ld a, BANK(Tilesets)
+	call FarCopyData
+	ld hl, wCurMapTileset
+	set 7, [hl] ; keep LoadMapHeader from loading the map from scratch
+	ret
+
+.copyConnectionHeader
+	ld bc, wSouthConnectionHeader - wNorthConnectionHeader
+.copyFromMapBank
+	ldh a, [hMapROMBank]
+	jp FarCopyData
 
 InitOptions:
 	ld a, TEXT_DELAY_FAST

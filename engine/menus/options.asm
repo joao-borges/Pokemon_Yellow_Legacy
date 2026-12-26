@@ -36,7 +36,7 @@ OptionMenuJumpTable:
 	dw OptionsMenu_BattleStyle
 	dw OptionsMenu_SpeakerSettings
 	dw OptionsMenu_GBPrinterBrightness
-	dw OptionsMenu_Dummy
+	dw OptionsMenu_WildEncounters
 	dw OptionsMenu_Dummy
 	dw OptionsMenu_Cancel
 
@@ -334,6 +334,29 @@ Func_41e7b:
 	lb de, $60, $0
 	ret
 
+OptionsMenu_WildEncounters:
+	ldh a, [hJoy5]
+	and D_RIGHT | D_LEFT
+	jr z, .display
+	ld a, [wWildEncountersOff]
+	cp 1
+	ld a, 1
+	jr nz, .toggled ; was ON (any value but 1), becomes OFF
+	xor a
+.toggled
+	ld [wWildEncountersOff], a
+.display
+	ld a, [wWildEncountersOff]
+	cp 1
+	ld de, AnimationOnText
+	jr nz, .placeString
+	ld de, AnimationOffText
+.placeString
+	hlcoord 14, 12
+	call PlaceString
+	and a
+	ret
+
 OptionsMenu_Dummy:
 	and a
 	ret
@@ -365,7 +388,7 @@ OptionsControl:
 	scf
 	ret
 .doNotWrapAround
-	cp $4
+	cp $5
 	jr c, .regularIncrement
 	ld [hl], $6
 .regularIncrement
@@ -376,7 +399,7 @@ OptionsControl:
 	ld a, [hl]
 	cp $7
 	jr nz, .doNotMoveCursorToPrintOption
-	ld [hl], $4
+	ld [hl], $5
 	scf
 	ret
 .doNotMoveCursorToPrintOption
@@ -416,7 +439,7 @@ InitOptionsMenu:
 	call PlaceString
 	xor a
 	ld [wOptionsCursorLocation], a
-	ld c, 5 ; the number of options to loop through
+	ld c, 6 ; the number of options to loop through
 .loop
 	push bc
 	call GetOptionPointer ; updates the next option
@@ -437,7 +460,8 @@ AllOptionsText:
 	next "ANIMATION  :"
 	next "BATTLESTYLE:"
 	next "SOUND:"
-	next "PRINT:@"
+	next "PRINT:"
+	next "ENCOUNTERS :@"
 
 OptionMenuCancelText:
 	db "CANCEL@"
