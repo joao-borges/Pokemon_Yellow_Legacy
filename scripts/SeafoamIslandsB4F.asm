@@ -20,6 +20,7 @@ SeafoamIslandsB4F_ScriptPointers:
 	dw_const SeafoamIslandsB4FObjectMoving2Script, SCRIPT_SEAFOAMISLANDSB4F_OBJECT_MOVING2
 	dw_const SeafoamIslandsB4FObjectMoving3Script, SCRIPT_SEAFOAMISLANDSB4F_OBJECT_MOVING3
 	dw_const WeebraPostBattleScript,               SCRIPT_SEAFOAMISLANDSB4F_WEEBRA_POST_BATTLE
+	dw_const WeebraPostRematchScript,              SCRIPT_SEAFOAMISLANDSB4F_WEEBRA_POST_REMATCH
 	EXPORT SCRIPT_SEAFOAMISLANDSB4F_MOVE_OBJECT ; used by engine/overworld/player_state.asm
 
 SeafoamIslandsB4FObjectMoving3Script:
@@ -167,6 +168,7 @@ SeafoamIslandsWeebraText1:
 	ld [wTrainerNo], a
 .skip
 	ld a, SCRIPT_SEAFOAMISLANDSB4F_WEEBRA_POST_BATTLE
+.setScript
 	ld [wSeafoamIslandsB4FCurScript], a
 	ld [wCurMapScript], a
 	jp TextScriptEnd
@@ -174,10 +176,19 @@ SeafoamIslandsWeebraText1:
 	ld hl, SeafoamIslandsWeebraAfterBattleText1
 	call PrintText
 	call Delay3
+	farcall TrainerRematchPrompt ; local tweak: "Battle again?"
+	jr c, .rematch
 	ld hl, WeebraFightCheckCoords
 	call ArePlayerCoordsInArray
 	jp nc, TextScriptEnd ; if weebra has already moved, don't move
 	jr .skip
+.rematch
+	ld a, OPP_WEEBRA
+	ld [wCurOpponent], a
+	ld a, 1
+	ld [wTrainerNo], a
+	ld a, SCRIPT_SEAFOAMISLANDSB4F_WEEBRA_POST_REMATCH
+	jr .setScript
 	
 WeebraPostBattleScript:
 	ld a, [wIsInBattle]
@@ -207,6 +218,16 @@ WeebraPostBattleScript:
 	ld [wCurMapScript], a
 	; ResetEvent EVENT_INITIATED_WEEBRA_BATTLE
 	ret
+; local tweak: after a rematch Weebra says his end battle text but does not walk away
+WeebraPostRematchScript:
+	ld a, [wIsInBattle]
+	inc a
+	jp z, WeebraPostBattleScript.skip ; the player lost
+	ld a, TEXT_SEAFOAM_ISLANDS_WEEBRA_END_BATTLE
+	ldh [hSpriteIndexOrTextID], a
+	call DisplayTextID
+	jp WeebraPostBattleScript.skip
+
 SeafoamIslandsWeebraAfterBattleText1:
 	text_far _SeafoamIslandsWeebraAfterBattleText1
 	text_end

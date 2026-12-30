@@ -10,7 +10,7 @@ DEF REMATCH_TOP_LEVEL EQU 77
 DEF REMATCH_MIN_LEVEL EQU 74
 
 ; Far-called from TalkToTrainer once a beaten trainer's after-battle text is printed
-; (party not empty). Reads [wSpriteIndex] and [wTrainerHeaderPtr].
+; (party not empty), and by Weebra's text script (scripts/SeafoamIslandsB4F.asm). Reads [wSpriteIndex].
 ; Returns carry if the player chose YES (wTrainerRematch set), no carry otherwise.
 TrainerRematchPrompt::
 	xor a
@@ -90,12 +90,12 @@ TrainerRematchIsExcluded:
 	and a
 	ret
 
-; Gym leaders, Giovanni, the Elite Four, the rival, and Legacy's special trainers.
+; Gym leaders, Giovanni, the Elite Four, the rival, Prof. Oak, Nurse Joy and Officer Jenny.
 TrainerRematchExcludedClasses:
 	db BROCK, MISTY, LT_SURGE, ERIKA, KOGA, BLAINE, SABRINA, GIOVANNI
 	db LORELEI, BRUNO, AGATHA, LANCE
 	db RIVAL1, RIVAL2, RIVAL3
-	db PROF_OAK, SMITH, CRAIG, WEEBRA, JANINE, JOY, JENNY
+	db PROF_OAK, JOY, JENNY
 	db -1 ; end
 
 ; Regular trainers whose battle does more than the standard post-battle handling: map, class, number
