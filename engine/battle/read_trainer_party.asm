@@ -3,7 +3,7 @@ ReadTrainer:
 ; don't change any moves in a link battle
 	ld a, [wLinkState]
 	and a
-	ret nz
+	jp nz, .linkBattle
 
 ; set [wEnemyPartyCount] to 0, [wEnemyPartySpecies] to FF
 ; XXX first is total enemy pokemon?
@@ -46,6 +46,10 @@ ReadTrainer:
 ; - if [wLoneAttackNo] != 0, one pokemon on the team has a special move
 ; else the first byte is the level of every pokemon on the team
 .IterateTrainer
+; local tweak: a rematch started from "Battle again?" loads its own party (trainer_rematch.asm)
+	ld a, [wTrainerRematch]
+	and a
+	jp nz, .rematchParty
 	ld a, [hli]
 	cp $FF ; is the trainer special?
 	jr z, .SpecialTrainer ; if so, check for special moves
@@ -123,6 +127,7 @@ ReadTrainer:
 .FinishUp
 ; clear wAmountMoneyWon addresses
 	xor a
+	ld [wTrainerRematch], a ; local tweak: the party is loaded, forget the rematch request
 	ld de, wAmountMoneyWon
 	ld [de], a
 	inc de
@@ -142,4 +147,14 @@ ReadTrainer:
 	inc de
 	dec b
 	jr nz, .LastLoop ; repeat wCurEnemyLVL times
+	ret
+
+.rematchParty
+	call ReadTrainerRematchParty
+	jp .AddAdditionalMoveData
+
+.linkBattle
+; local tweak: no rematch party in a link battle (the request cannot be pending there anyway)
+	xor a
+	ld [wTrainerRematch], a
 	ret

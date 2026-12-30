@@ -257,7 +257,11 @@ wMartItemList:: ds MART_ITEM_LIST_CAPACITY + 2
 ; local tweak: AUTO BOX SWITCH pending (set when the current box becomes full). Not saved.
 wAutoBoxSwitchPending:: db
 
-	ds 80 - (MART_ITEM_LIST_CAPACITY + 2) - 1
+; local tweak: set when the player answers YES to "Battle again?" (engine/battle/trainer_rematch.asm).
+; Read and cleared by ReadTrainer when the battle starts. Not saved.
+wTrainerRematch:: db
+
+	ds 80 - (MART_ITEM_LIST_CAPACITY + 2) - 2
 
 
 SECTION "Overworld Map", WRAM0

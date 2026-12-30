@@ -99,6 +99,11 @@ TalkToTrainer::
 	ld a, c
 	and a
 	jr z, .trainerNotYetFought     ; test trainer's flag
+; local tweak: a beaten trainer may offer "Battle again?" (engine/battle/trainer_rematch.asm)
+	call .SeNaoTemMonAfterBattleText
+	farcall TrainerRematchPrompt
+	jr c, .rematch                 ; YES: same battle start as a first fight, without the before battle text
+	ret
 .SeNaoTemMonAfterBattleText
 	ld a, $6
 	call ReadTrainerHeaderInfo     ; print after battle text
@@ -109,6 +114,7 @@ TalkToTrainer::
 	ld a, [wFlags_0xcd60]
 	rrca ; carry = bit 0
 	call nc, PrintText             ; go straight to battle if the trainer saw the player
+.rematch
 	ld a, $a
 	call ReadTrainerHeaderInfo     ; read end battle text (2)
 	push de
