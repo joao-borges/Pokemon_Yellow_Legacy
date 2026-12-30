@@ -34,12 +34,12 @@ ItemPrices::
 	bcd3 2100  ; FIRE_STONE
 	bcd3 2100  ; THUNDER_STONE
 	bcd3 2100  ; WATER_STONE
-	bcd3 9800  ; HP_UP
-	bcd3 9800  ; PROTEIN
-	bcd3 9800  ; IRON
-	bcd3 9800  ; CARBOS
-	bcd3 9800  ; CALCIUM
-	bcd3 4800  ; RARE_CANDY
+	bcd3 200   ; HP_UP
+	bcd3 200   ; PROTEIN
+	bcd3 200   ; IRON
+	bcd3 200   ; CARBOS
+	bcd3 200   ; CALCIUM
+	bcd3 200   ; RARE_CANDY
 	bcd3 0     ; DOME_FOSSIL
 	bcd3 0     ; HELIX_FOSSIL
 	bcd3 0     ; SECRET_KEY
@@ -78,7 +78,7 @@ ItemPrices::
 	bcd3 0     ; OLD_ROD
 	bcd3 0     ; GOOD_ROD
 	bcd3 0     ; SUPER_ROD
-	bcd3 9800  ; PP_UP
+	bcd3 200   ; PP_UP
 	bcd3 1200  ; ETHER
 	bcd3 2000  ; MAX_ETHER
 	bcd3 3000  ; ELIXER
