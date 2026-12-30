@@ -50,16 +50,7 @@ DisplayListMenuID::
 	ld [wTopMenuItemY], a
 	ld a, 5
 	ld [wTopMenuItemX], a
-	ld a, [wTempFlag]
-	cp 1
-	ld a, 0
-	ld [wTempFlag], a
-	jr nz, .noSort
-	ld a, A_BUTTON | B_BUTTON | SELECT | START
-	jr .continue
-.noSort
-	ld a, A_BUTTON | B_BUTTON | SELECT
-.continue
+	ld a, A_BUTTON | B_BUTTON ; local tweak: no SELECT swap or START sort, items are kept sorted
 	ld [wMenuWatchedKeys], a
 	ld c, 10
 	call DelayFrames
@@ -191,13 +182,9 @@ DisplayListMenuIDLoop::
 	ld hl, wd730
 	res 6, [hl] ; turn on letter printing delay
 	jp BankswitchBack
-.checkOtherKeys ; check B, SELECT, Up, and Down keys
+.checkOtherKeys ; check B, Up, and Down keys
 	bit BIT_B_BUTTON, a
 	jp nz, ExitListMenu ; if so, exit the menu
-	bit BIT_SELECT, a
-	jp nz, HandleItemListSwapping ; if so, allow the player to swap menu entries
-	bit 3,a ; was the start button pressed?
-	jp nz,.sortItems ; if so, allow the player to swap menu entries
 	ld b, a
 	bit BIT_D_DOWN, b
 	ld hl, wListScrollOffset
@@ -217,10 +204,6 @@ DisplayListMenuIDLoop::
 	jp z, DisplayListMenuIDLoop
 	dec [hl]
 	jp DisplayListMenuIDLoop
-.sortItems
-	rra ; Sets the zero flag to 0 so the sorting function will happen
-	rla
-	jp BankswitchBack
 
 DisplayChooseQuantityMenu::
 ; text box dimensions/coordinates for just quantity

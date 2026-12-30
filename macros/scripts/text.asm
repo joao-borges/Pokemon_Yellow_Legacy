@@ -169,9 +169,35 @@ ENDM
 MACRO script_mart
 	db TX_SCRIPT_MART
 	db _NARG ; number of items
+	ASSERT _NARG <= MART_ITEM_LIST_CAPACITY, "mart list does not fit wMartItemList"
 	IF _NARG
 		db \# ; all item ids
 	ENDC
+	db -1 ; end
+ENDM
+
+; local tweak: the list every general Poke Mart clerk sells
+MACRO script_mart_all_items
+	script_mart \
+		MASTER_BALL, ULTRA_BALL, GREAT_BALL, POKE_BALL, \
+		POTION, SUPER_POTION, HYPER_POTION, MAX_POTION, FULL_RESTORE, \
+		ANTIDOTE, BURN_HEAL, ICE_HEAL, AWAKENING, PARLYZ_HEAL, FULL_HEAL, \
+		REVIVE, MAX_REVIVE, REPEL, SUPER_REPEL, MAX_REPEL, ESCAPE_ROPE, POKE_DOLL, \
+		MOON_STONE, FIRE_STONE, THUNDER_STONE, WATER_STONE, LEAF_STONE, \
+		HP_UP, PROTEIN, IRON, CARBOS, CALCIUM, RARE_CANDY, PP_UP, \
+		ETHER, MAX_ETHER, ELIXER, MAX_ELIXER, \
+		X_ACCURACY, GUARD_SPEC, DIRE_HIT, X_ATTACK, X_DEFEND, X_SPEED, X_SPECIAL, \
+		FRESH_WATER, SODA_POP, LEMONADE
+ENDM
+
+; local tweak: TM01 to TM50 in number order (no HMs)
+MACRO script_mart_all_tms
+	ASSERT NUM_TMS <= MART_ITEM_LIST_CAPACITY, "mart list does not fit wMartItemList"
+	db TX_SCRIPT_MART
+	db NUM_TMS ; number of items
+	FOR n, NUM_TMS
+		db TM01 + n
+	ENDR
 	db -1 ; end
 ENDM
 

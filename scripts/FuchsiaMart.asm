@@ -17,4 +17,4 @@ FuchsiaMartCooltrainerFText:
 	text_end
 
 FuchsiaMartClerkText::
-	script_mart GREAT_BALL, ULTRA_BALL, SUPER_POTION, HYPER_POTION, REVIVE, FULL_HEAL, SUPER_REPEL
+	script_mart_all_items

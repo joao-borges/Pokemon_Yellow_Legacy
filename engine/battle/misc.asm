@@ -82,7 +82,7 @@ InitList:
 	ld a, ITEM_NAME
 	jr .done
 .notBag
-	ld hl, wItemList
+	ld hl, wMartItemList ; only the buy menu (INIT_OTHER_ITEM_LIST) gets here
 	ld de, ItemNames
 	ld a, ITEM_NAME
 .done

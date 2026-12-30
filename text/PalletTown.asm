@@ -58,9 +58,9 @@ _PalletTownFisherText::
 	line "can store triple"
 	cont "the items!"
 
-	para "It even sorts"
-	line "itself by"
-	cont "pressing START!"
+	para "It even keeps"
+	line "everything sorted"
+	cont "by itself!" ; local tweak: the bag sorts itself
 	done
 
 _PalletTownOaksLabSignText::

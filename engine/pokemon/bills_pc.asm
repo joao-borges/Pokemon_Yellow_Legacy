@@ -153,16 +153,23 @@ BillsPCMenu:
 	jr c, .singleDigitBoxNum
 ; two digit box num
 	sub 9
-	hlcoord 17, 16
+	hlcoord 17, 15
 	ld [hl], "1"
 	add "0"
 	jr .next
 .singleDigitBoxNum
 	add "1"
 .next
-	ldcoord_a 18, 16
-	hlcoord 10, 16
+	ldcoord_a 18, 15
+; local tweak: "BOX No.NN" on the upper row, the current box fill count "NN/20" below it
+	hlcoord 10, 15
 	ld de, BoxNoPCText
+	call PlaceString
+	hlcoord 14, 16
+	ld de, wBoxCount
+	lb bc, 1, 2
+	call PrintNumber
+	ld de, BoxCapacityPCText
 	call PlaceString
 	ld a, 1
 	ldh [hAutoBGTransferEnabled], a
@@ -182,7 +189,7 @@ BillsPCMenu:
 	cp $3
 	jp z, BillsPCChangeBox ; change box
 	cp $4
-	jp z, BillsPCPrintBox
+	jp z, BillsPCSortBoxes ; local tweak: was BillsPCPrintBox
 
 ExitBillsPC:
 	ld a, [wFlags_0xcd60]
@@ -202,10 +209,6 @@ ExitBillsPC:
 	ld hl, wd730
 	res 6, [hl]
 	ret
-
-BillsPCPrintBox:
-	callfar PrintPCBox
-	jp BillsPCMenu
 
 BillsPCDeposit:
 	ld a, [wPartyCount]
@@ -383,12 +386,15 @@ BillsPCMenuText:
 	next "DEPOSIT <PKMN>"
 	next "RELEASE <PKMN>"
 	next "CHANGE BOX"
-	next "PRINT BOX"
+	next "SORT BOXES" ; local tweak: was "PRINT BOX"
 	next "SEE YA!"
 	db "@"
 
 BoxNoPCText:
 	db "BOX No.@"
+
+BoxCapacityPCText: ; local tweak:
+	db "/{d:MONS_PER_BOX}@"
 
 KnowsHMMove::
 ; returns whether mon with party index [wWhichPokemon] knows an HM move

@@ -20,7 +20,6 @@ INCLUDE "engine/debug/debug_party.asm"
 INCLUDE "engine/menus/naming_screen.asm"
 INCLUDE "engine/movie/oak_speech/oak_speech2.asm"
 INCLUDE "engine/items/subtract_paid_money.asm"
-INCLUDE "engine/menus/swap_items.asm"
 INCLUDE "engine/events/pokemart.asm"
 INCLUDE "engine/pokemon/learn_move.asm"
 INCLUDE "engine/events/pokecenter.asm"
@@ -127,6 +126,8 @@ INCLUDE "engine/events/hidden_objects/oaks_lab_email.asm"
 SECTION "Bill's PC", ROMX
 
 INCLUDE "engine/pokemon/bills_pc.asm"
+INCLUDE "engine/pokemon/sort_boxes.asm" ; local tweak: SORT BOXES in Bill's PC
+INCLUDE "engine/pokemon/auto_box_switch.asm" ; local tweak: AUTO BOX SWITCH
 
 
 SECTION "Battle Engine 3", ROMX
@@ -401,8 +402,10 @@ INCLUDE "engine/menus/link_menu.asm"
 INCLUDE "engine/menus/unused_input.asm"
 INCLUDE "engine/overworld/field_move_messages.asm"
 INCLUDE "engine/items/inventory.asm"
+INCLUDE "engine/items/sort_inventory.asm" ; local tweak: bag and PC items are kept sorted
 INCLUDE "gfx/trainer_card.asm"
 INCLUDE "engine/items/super_rod.asm"
+INCLUDE "engine/battle/wild_pick.asm" ; local tweak: wild species pick
 INCLUDE "engine/battle/init_battle.asm"
 INCLUDE "engine/battle/init_battle_variables.asm"
 INCLUDE "engine/battle/move_effects/focus_energy.asm"

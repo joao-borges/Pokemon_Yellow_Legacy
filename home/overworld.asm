@@ -71,6 +71,13 @@ OverworldLoopLessDelay::
 	ldh a, [hJoyHeld]
 	jr .checkIfStartIsPressed
 .notSimulating
+; local tweak: AUTO BOX SWITCH, at the point where START could open the menu
+	ld a, [wAutoBoxSwitchPending]
+	and a
+	jr z, .noAutoBoxSwitch
+	farcall AutoBoxSwitch
+	jp c, OverworldLoop ; switched: the joypad state is stale after the message
+.noAutoBoxSwitch
 	ldh a, [hJoyPressed]
 .checkIfStartIsPressed
 	bit BIT_START, a

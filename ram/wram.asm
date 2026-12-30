@@ -250,7 +250,14 @@ wYellowIntroAnimatedObjectStructPointer:: db
 wSurfingMinigameDataEnd::
 ENDU
 
-	ds 80
+; local tweak: the buy menu's copy of the shop list (count, items, $ff).
+; Former padding: no other use, and outside every region saved to SRAM.
+wMartItemList:: ds MART_ITEM_LIST_CAPACITY + 2
+
+; local tweak: AUTO BOX SWITCH pending (set when the current box becomes full). Not saved.
+wAutoBoxSwitchPending:: db
+
+	ds 80 - (MART_ITEM_LIST_CAPACITY + 2) - 1
 
 
 SECTION "Overworld Map", WRAM0
@@ -2333,8 +2340,8 @@ wPlayerGender::
 		ds 1
 
 wWildEncountersOff::
-	; $00 = random wild encounters on
-	; $01 = off (OPTION menu); any other value counts as on
+	; local tweak: OPTION menu ENCOUNTERS, see WILD_ENCOUNTERS_* constants
+	; $00 = ALL, $01 = OFF, $02 = NEW (owned species hidden); any other value counts as ALL
 		ds 1
 	
 	ds 53 ; unused

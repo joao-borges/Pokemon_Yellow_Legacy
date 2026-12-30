@@ -83,6 +83,9 @@ AddItemToInventory_::
 	ld [hl], a
 	pop hl
 .success
+	pop hl
+	push hl ; hl = start of the inventory
+	call SortInventory ; local tweak: keep the bag and the PC items sorted
 	scf
 .done
 	pop hl

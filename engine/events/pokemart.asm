@@ -78,6 +78,7 @@ DisplayPokemartDialogue_::
 	ld a, PRICEDITEMLISTMENU
 	ld [wListMenuID], a
 	ldh [hHalveItemPrices], a ; halve prices when selling
+	call CapMartQuantity ; local tweak: price * quantity must fit in 999999
 	call DisplayChooseQuantityMenu
 	inc a
 	jr z, .sellMenuLoop ; if the player closed the choose quantity menu with the B button
@@ -136,7 +137,7 @@ DisplayPokemartDialogue_::
 	ld a, MONEY_BOX
 	ld [wTextBoxID], a
 	call DisplayTextBoxID
-	ld hl, wItemList
+	ld hl, wMartItemList
 	ld a, l
 	ld [wListPointer], a
 	ld a, h
@@ -153,6 +154,7 @@ DisplayPokemartDialogue_::
 	ld [wMaxItemQuantity], a
 	xor a
 	ldh [hHalveItemPrices], a ; don't halve item prices when buying
+	call CapMartQuantity ; local tweak: price * quantity must fit in 999999
 	call DisplayChooseQuantityMenu
 	inc a
 	jr z, .buyMenuLoop ; if the player closed the choose quantity menu with the B button
@@ -270,3 +272,37 @@ PokemartThankYouText:
 PokemartAnythingElseText:
 	text_far _PokemartAnythingElseText
 	text_end
+
+; local tweak: lower wMaxItemQuantity so that the full price (hItemPrice) times
+; the quantity is at most 999999. The total is BCD and stops there, so a bigger
+; quantity would be bought for too little, or sold for too little.
+CapMartQuantity:
+	ld hl, hMoney ; budget left (the quantity menu clears hMoney itself)
+	ld a, $99
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	ld a, [wMaxItemQuantity]
+	ld b, a
+	ld c, 0 ; quantity that fits
+.count
+	ld de, hMoney + 2
+	ld hl, hItemPrice + 2
+	and a ; clear carry
+REPT 3
+	ld a, [de]
+	sbc [hl]
+	daa
+	ld [de], a
+	dec de
+	dec hl
+ENDR
+	jr c, .done
+	inc c
+	ld a, c
+	cp b
+	jr c, .count
+.done
+	ld a, c
+	ld [wMaxItemQuantity], a
+	ret

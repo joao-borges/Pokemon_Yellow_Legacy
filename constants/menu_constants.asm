@@ -1,5 +1,7 @@
 DEF BAG_ITEM_CAPACITY EQU 59
 DEF PC_ITEM_CAPACITY  EQU 50
+; local tweak: longest shop list wMartItemList holds (all 50 TMs)
+DEF MART_ITEM_LIST_CAPACITY EQU 50
 
 ; text box IDs
 	const_def 1

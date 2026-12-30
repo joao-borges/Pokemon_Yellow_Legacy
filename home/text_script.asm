@@ -138,7 +138,7 @@ DisplayPokemartDialogue::
 	call PrintText
 	pop hl
 	inc hl
-	call LoadItemList
+	call LoadMartItemList
 	ld a, PRICEDITEMLISTMENU
 	ld [wListMenuID], a
 	homecall DisplayPokemartDialogue_
@@ -148,14 +148,20 @@ PokemartGreetingText::
 	text_far _PokemartGreetingText
 	text_end
 
+; local tweak: shop lists go to the larger wMartItemList
+LoadMartItemList:
+	ld de, wMartItemList
+	jr LoadItemListTo
+
 LoadItemList::
+	ld de, wItemList
+LoadItemListTo:
 	ld a, 1
 	ld [wUpdateSpritesEnabled], a
 	ld a, h
 	ld [wItemListPointer], a
 	ld a, l
 	ld [wItemListPointer + 1], a
-	ld de, wItemList
 .loop
 	ld a, [hli]
 	ld [de], a

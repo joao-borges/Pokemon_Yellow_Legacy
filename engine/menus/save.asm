@@ -10,6 +10,14 @@ LoadSAV:
 	jr c, .badsum
 	call LoadSAV2
 	jr c, .badsum
+	farcall SortAllInventories ; local tweak: sort the bag and PC items of existing saves
+; local tweak: AUTO BOX SWITCH. A full current box is switched once the game starts
+; (AutoBoxSwitch checks the count again, so NEW GAME after this is harmless)
+	ld a, [wBoxCount]
+	cp MONS_PER_BOX
+	jr c, .boxNotFull
+	ld [wAutoBoxSwitchPending], a ; nonzero
+.boxNotFull
 	ld a, $2 ; good checksum
 	jr .goodsum
 .badsum
@@ -416,7 +424,7 @@ DisplayChangeBoxMenu:
 	ld [wMaxMenuItem], a
 	ld a, 1
 	ld [wTopMenuItemY], a
-	ld a, 12
+	ld a, 7 ; local tweak: list widened to fit the fill counts
 	ld [wTopMenuItemX], a
 	xor a
 	ld [wMenuWatchMovingOutOfBounds], a
@@ -425,17 +433,21 @@ DisplayChangeBoxMenu:
 	ld [wCurrentMenuItem], a
 	ld [wLastMenuItem], a
 	hlcoord 0, 0
-	lb bc, 2, 9
+	lb bc, 2, 4 ; local tweak: narrow "BOX / NN" window
 	call TextBoxBorder
 	ld hl, ChooseABoxText
 	call PrintText
-	hlcoord 11, 0
-	lb bc, 12, 7
+; local tweak: clear what is left of the PC menu below the narrow window
+	hlcoord 0, 4
+	lb bc, 8, 6
+	call ClearScreenArea
+	hlcoord 6, 0
+	lb bc, 12, 12
 	call TextBoxBorder
 	ld hl, hUILayoutFlags
 	set 2, [hl]
 	ld de, BoxNames
-	hlcoord 13, 1
+	hlcoord 8, 1
 	call PlaceString
 	ld hl, hUILayoutFlags
 	res 2, [hl]
@@ -444,33 +456,37 @@ DisplayChangeBoxMenu:
 	cp 9
 	jr c, .singleDigitBoxNum
 	sub 9
-	hlcoord 8, 2
+	hlcoord 2, 2
 	ld [hl], "1"
 	add "0"
 	jr .next
 .singleDigitBoxNum
 	add "1"
 .next
-	ldcoord_a 9, 2
-	hlcoord 1, 2
+	ldcoord_a 3, 2
+	hlcoord 1, 1
 	ld de, BoxNoText
 	call PlaceString
 	call GetMonCountsForAllBoxes
-	hlcoord 18, 1
+; local tweak: show every box fill count as "NN/20" (replaces the pokeball marker)
+	hlcoord 14, 1
 	ld de, wBoxMonCounts
-	ld bc, SCREEN_WIDTH
-	ld a, $c
+	ld b, NUM_BOXES
 .loop
-	push af
-	ld a, [de]
-	and a ; is the box empty?
-	jr z, .skipPlacingPokeball
-	ld [hl], $78 ; place pokeball tile next to box name if box not empty
-.skipPlacingPokeball
+	push bc
+	push de
+	push hl
+	lb bc, 1, 2
+	call PrintNumber
+	ld de, BoxCapacityText
+	call PlaceString
+	pop hl
+	ld bc, SCREEN_WIDTH
 	add hl, bc
+	pop de
 	inc de
-	pop af
-	dec a
+	pop bc
+	dec b
 	jr nz, .loop
 	ld a, 1
 	ldh [hAutoBGTransferEnabled], a
@@ -495,7 +511,10 @@ BoxNames:
 	next "BOX12@"
 
 BoxNoText:
-	db "BOX No.@"
+	db "BOX@" ; local tweak: was "BOX No."
+
+BoxCapacityText: ; local tweak:
+	db "/{d:MONS_PER_BOX}@"
 
 EmptyAllSRAMBoxes:
 ; marks all boxes in SRAM as empty (initialisation for the first time the

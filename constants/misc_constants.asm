@@ -17,5 +17,12 @@ DEF TEXT_DELAY_SLOW   EQU %101 ; 5
 	const BIT_BATTLE_SHIFT     ; 6
 	const BIT_BATTLE_ANIMATION ; 7
 
+; wWildEncountersOff (local tweak: any other value counts as ALL)
+	const_def
+	const WILD_ENCOUNTERS_ALL ; 0
+	const WILD_ENCOUNTERS_OFF ; 1
+	const WILD_ENCOUNTERS_NEW ; 2
+DEF NUM_WILD_ENCOUNTERS_MODES EQU const_value
+
 ; wd732 flags
 DEF BIT_DEBUG_MODE EQU 1

@@ -614,6 +614,10 @@ ItemUseBall:
 	ld a, [wBoxCount] ; is box full?
 	cp MONS_PER_BOX
 	ret nz
+; local tweak: AUTO BOX SWITCH. No "change the BOX" reminder when the overworld
+; will switch to a box with room right after the battle
+	farcall AutoBoxSwitch_FindTarget
+	ret c
 	ld hl, BoxFullReminderTXT
 	call PrintText
 	ret
@@ -3111,6 +3115,11 @@ SendNewMonToBox:
 	ld a, TWISTEDSPOON_GSC
 	ld [wBoxMon1CatchRate], a
 .notKadabra
+; local tweak: AUTO BOX SWITCH. The box is now full: the overworld switches to one with room
+	ld a, [wBoxCount]
+	cp MONS_PER_BOX
+	ret c
+	ld [wAutoBoxSwitchPending], a ; nonzero
 	ret
 
 ; checks if the tile in front of the player is a shore or water tile

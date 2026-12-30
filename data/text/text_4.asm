@@ -31,6 +31,39 @@ _WhenYouChangeBoxText::
 	para "Is that okay?"
 	done
 
+; local tweak: SORT BOXES in Bill's PC
+_SortBoxesConfirmText::
+	text "Sort BOX 1-11 by"
+	line "#DEX number?"
+
+	para "Data will be"
+	line "saved. Is that OK?"
+	done
+
+_SortingBoxesText::
+	text "Sorting BOXes…"
+	done
+
+_BoxesSortedText::
+	text "BOX 1-11 are now"
+	line "sorted!"
+	prompt
+
+_NothingToSortBoxesText::
+	text "BOX 1-11 hold no"
+	line "#MON to sort!"
+	prompt
+
+_AutoBoxSwitchedText:: ; local tweak: AUTO BOX SWITCH
+	text "BOX @"
+	text_decimal wStringBuffer, 1, 2
+	text " is full."
+	line "Switched to BOX @"
+	text_decimal wStringBuffer + 1, 1, 2
+	text_start
+	cont "Game saved."
+	done
+
 _ChooseABoxText::
 	text "Choose a"
 	line "<PKMN> BOX.@"
@@ -53,19 +86,4 @@ _StoppedEvolvingText::
 	text_ram wStringBuffer
 	text_start
 	line "stopped evolving!"
-	prompt
-
-_SortItemsText::
-	text "Would you like to"
-	next "sort items?"
-	done
-
-_SortComplete::
-	text "Sorting is"
-	next "complete."
-	prompt
-
-_NothingToSort::
-	text "There is nothing"
-	next "to sort."
 	prompt

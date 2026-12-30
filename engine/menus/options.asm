@@ -335,27 +335,53 @@ Func_41e7b:
 	ret
 
 OptionsMenu_WildEncounters:
-	ldh a, [hJoy5]
-	and D_RIGHT | D_LEFT
-	jr z, .display
+; local tweak: right cycles ALL, NEW, OFF; left goes the other way
 	ld a, [wWildEncountersOff]
-	cp 1
-	ld a, 1
-	jr nz, .toggled ; was ON (any value but 1), becomes OFF
-	xor a
-.toggled
+	cp NUM_WILD_ENCOUNTERS_MODES
+	jr c, .valid
+	xor a ; any other value counts as ALL
+.valid
+	ld c, a
+	ld b, 0
+	ldh a, [hJoy5]
+	ld hl, WildEncountersRightOf
+	bit BIT_D_RIGHT, a
+	jr nz, .change
+	ld hl, WildEncountersLeftOf
+	bit BIT_D_LEFT, a
+	jr z, .display
+.change
+	add hl, bc
+	ld c, [hl]
+	ld a, c
 	ld [wWildEncountersOff], a
 .display
-	ld a, [wWildEncountersOff]
-	cp 1
-	ld de, AnimationOnText
-	jr nz, .placeString
-	ld de, AnimationOffText
-.placeString
+	ld hl, WildEncountersStringsPointerTable
+	add hl, bc
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
 	hlcoord 14, 12
 	call PlaceString
 	and a
 	ret
+
+; indexed by the current value (ALL, OFF, NEW)
+WildEncountersRightOf:
+	db WILD_ENCOUNTERS_NEW, WILD_ENCOUNTERS_ALL, WILD_ENCOUNTERS_OFF
+WildEncountersLeftOf:
+	db WILD_ENCOUNTERS_OFF, WILD_ENCOUNTERS_NEW, WILD_ENCOUNTERS_ALL
+
+WildEncountersStringsPointerTable:
+	dw WildEncountersAllText
+	dw AnimationOffText
+	dw WildEncountersNewText
+
+WildEncountersAllText:
+	db "ALL@"
+WildEncountersNewText:
+	db "NEW@"
 
 OptionsMenu_Dummy:
 	and a
