@@ -261,7 +261,12 @@ wAutoBoxSwitchPending:: db
 ; Read and cleared by ReadTrainer when the battle starts. Not saved.
 wTrainerRematch:: db
 
-	ds 80 - (MART_ITEM_LIST_CAPACITY + 2) - 2
+; local tweak: using several items at once (engine/items/multi_use.asm). Not saved.
+wItemUseQuantity:: db ; how many the player asked to use
+wItemUseCount:: db ; how many have been applied
+wItemUsePartyMon:: db ; party index of the target
+
+	ds 80 - (MART_ITEM_LIST_CAPACITY + 2) - 5
 
 
 SECTION "Overworld Map", WRAM0
@@ -2347,8 +2352,14 @@ wWildEncountersOff::
 	; local tweak: OPTION menu ENCOUNTERS, see WILD_ENCOUNTERS_* constants
 	; $00 = ALL, $01 = OFF, $02 = NEW (owned species hidden); any other value counts as ALL
 		ds 1
-	
-	ds 53 ; unused
+
+wRematchLevel::
+	; local tweak: OPTION menu REMATCH, see REMATCH_* constants
+	; signed steps of 10% from 100%: $00 = 100%, $01..$03 = 110..130%, $ff..$fb = 90..50%;
+	; any other value counts as 100%
+		ds 1
+
+	ds 52 ; unused
 
 wObtainedHiddenItemsFlags:: flag_array 112
 

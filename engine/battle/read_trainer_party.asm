@@ -50,6 +50,9 @@ ReadTrainer:
 	ld a, [wTrainerRematch]
 	and a
 	jp nz, .rematchParty
+; local tweak: so does a gym leader's rematch, for its level (OPTION menu REMATCH)
+	call TrainerIsGymLeaderRematch
+	jp c, .rematchParty
 	ld a, [hli]
 	cp $FF ; is the trainer special?
 	jr z, .SpecialTrainer ; if so, check for special moves

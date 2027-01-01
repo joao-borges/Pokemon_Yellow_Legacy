@@ -24,5 +24,14 @@ DEF TEXT_DELAY_SLOW   EQU %101 ; 5
 	const WILD_ENCOUNTERS_NEW ; 2
 DEF NUM_WILD_ENCOUNTERS_MODES EQU const_value
 
+; local tweak: OPTION menu REMATCH, the level of rematch battles. A setting is 0 (50%) to 8 (130%);
+; wRematchLevel holds setting - REMATCH_DEFAULT_SETTING, so 0 (existing saves) is 100%.
+DEF REMATCH_TOP_LEVEL       EQU 77 ; level of the strongest Pokémon at 100%
+DEF REMATCH_MAX_GAP         EQU 3  ; how far below the strongest a Pokémon can be
+DEF REMATCH_MIN_PERCENT     EQU 50
+DEF REMATCH_PERCENT_STEP    EQU 10
+DEF NUM_REMATCH_SETTINGS    EQU 9
+DEF REMATCH_DEFAULT_SETTING EQU 5  ; 100%
+
 ; wd732 flags
 DEF BIT_DEBUG_MODE EQU 1

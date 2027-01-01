@@ -383,7 +383,7 @@ StartMenu_Item::
 	call CopyToStringBuffer
 	ld a, [wCurrentMenuItem]
 	cp a, 2
-	jr z, .tossItem
+	jp z, .tossItem
 	cp a, 1
 	jp z, .infoItem
 	ld a, [wcf91]
@@ -421,6 +421,8 @@ StartMenu_Item::
 	jp z, ItemMenuLoop
 	jp CloseStartMenu
 .useItem_partyMenu
+	farcall ChooseItemUseQuantity ; local tweak: use several at once
+	jp c, ItemMenuLoop
 	ld a, [wUpdateSpritesEnabled]
 	push af
 	call UseItem

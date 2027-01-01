@@ -1394,6 +1394,8 @@ ItemUseMedicine:
 	jp ReloadMapData
 
 .useVitamin
+	ld a, d
+	ld [wItemUsePartyMon], a
 	push hl
 	ld a, [hl]
 	ld [wd0b5], a
@@ -1422,16 +1424,25 @@ ItemUseMedicine:
 	jr nc, .noCarry2
 	inc h
 .noCarry2
-	ld a, 10
-	ld b, a
 	ld a, [hl] ; a = MSB of stat experience of the appropriate stat
 	cp 100 ; is there already at least 25600 (256 * 100) stat experience?
 	jr nc, .vitaminNoEffect ; if so, vitamins can't add any more
-	add b ; add 2560 (256 * 10) stat experience
-	jr nc, .noCarry3 ; a carry should be impossible here, so this will always jump
-	ld a, 255
-.noCarry3
+	ld a, [wItemUseQuantity]
+	ld b, a ; b = vitamins asked for
+	ld c, 0 ; c = vitamins applied
+.addStatExpLoop
+	ld a, [hl]
+	add 10 ; add 2560 (256 * 10) stat experience (no carry: below 100 here)
 	ld [hl], a
+	inc c
+	cp 100
+	jr nc, .statExpAdded
+	ld a, c
+	cp b
+	jr c, .addStatExpLoop
+.statExpAdded
+	ld a, c
+	ld [wItemUseCount], a
 	pop hl
 	call .recalculateStats
 	ld hl, VitaminStats
@@ -1457,7 +1468,8 @@ ItemUseMedicine:
 	call PlaySound
 	ld hl, VitaminStatRoseText
 	call PrintText
-	jp RemoveUsedItem
+	farcall ModifyPikachuHappinessForExtraVitamins
+	jp RemoveAppliedItems
 
 .vitaminNoEffect
 	pop hl
@@ -1521,9 +1533,24 @@ ItemUseMedicine:
 	ld a, [hl] ; a = level
 	cp b ; MAX_LEVEL on normal mode, level cap on hard mode
 	jr z, .vitaminNoEffect ; can't raise level above 100
+	cp MAX_LEVEL ; also stop at 100 when already past the hard mode cap
+	jr nc, .vitaminNoEffect
 	inc a
 	ld [hl], a ; store incremented level
 	ld [wCurEnemyLVL], a
+	push hl
+	ld hl, wItemUseCount
+	inc [hl]
+	cp b
+	jr z, .lastCandy
+	cp MAX_LEVEL
+	jr c, .levelCounted
+.lastCandy
+	ld a, [hl]
+	ld [wItemUseQuantity], a ; no further level is possible
+.levelCounted
+	pop hl
+	ld a, [wCurEnemyLVL]
 	push hl
 	push de
 	ld d, a
@@ -1576,7 +1603,18 @@ ItemUseMedicine:
 	ld [hl], a
 	ld a, RARE_CANDY_MSG
 	ld [wPartyMenuTypeOrMessageID], a
+	ld a, [wItemUseCount]
+	dec a
+	jr nz, .redrawWholePartyMenu
 	call RedrawPartyMenu
+	jr .partyMenuRedrawn
+.redrawWholePartyMenu
+; learning a move or evolving drew over the party menu
+	call GBPalWhiteOutWithDelay3
+	call ClearSprites
+	call LoadHpBarAndStatusTilePatterns
+	call DrawPartyMenu
+.partyMenuRedrawn
 	pop de
 	ld a, d
 	ld [wWhichPokemon], a
@@ -1585,9 +1623,14 @@ ItemUseMedicine:
 	xor a ; PLAYER_PARTY_DATA
 	ld [wMonDataLocation], a
 	call LoadMonData
+	ld a, [wItemUseCount]
+	ld hl, wItemUseQuantity
+	cp [hl]
+	jr c, .skipStatsBox ; only after the last level
 	ld d, $01
 	callfar PrintStatsBox ; display new stats text box
 	call WaitForTextScrollButtonPress ; wait for button press
+.skipStatsBox
 	xor a ; PLAYER_PARTY_DATA
 	ld [wMonDataLocation], a
 	predef LearnMoveFromLevelUp ; learn level up move, if any
@@ -1610,7 +1653,21 @@ ItemUseMedicine:
 	ld [wcf91], a
 	pop af
 	ld [wWhichPokemon], a
-	jp RemoveUsedItem
+	ld a, [wItemUseCount]
+	ld hl, wItemUseQuantity
+	cp [hl]
+	jp nc, RemoveAppliedItems
+; next level: the same steps again, with the species it may have evolved into
+	ld a, $ff
+	ld [wUpdateSpritesEnabled], a
+	ld a, [wItemUsePartyMon]
+	ld d, a
+	ld [wUsedItemOnWhichPokemon], a
+	ld hl, wPartyMons
+	ld bc, wPartyMon2 - wPartyMon1
+	call AddNTimes
+	ld e, [hl] ; species
+	jp .useVitamin
 
 VitaminStatRoseText:
 	text_far _VitaminStatRoseText
@@ -2270,11 +2327,28 @@ ItemUsePPRestore:
 	ld [hl], a
 	ld a, 1 ; 1 PP Up used
 	ld [wd11e], a
+	push hl
 	call RestoreBonusPP ; add the bonus PP to current PP
+	ld hl, wItemUseCount
+	inc [hl]
+	ld a, [hl]
+	ld hl, wItemUseQuantity
+	cp [hl]
+	pop hl
+	jr nc, .ppUpsAdded
+	ld a, [hl]
+	cp 3 << 6
+	jr c, .PPNotMaxedOut
+.ppUpsAdded
 	ld a, SFX_HEAL_AILMENT
 	call PlaySound
 	ld hl, PPIncreasedText
 	call PrintText
+	pop af
+	ld [wWhichPokemon], a
+	call GBPalWhiteOut
+	call RunDefaultPaletteCommand
+	jp RemoveAppliedItems
 .done
 	pop af
 	ld [wWhichPokemon], a
@@ -2561,9 +2635,15 @@ PrintItemUseTextAndRemoveItem:
 	call WaitForTextScrollButtonPress ; wait for button press
 
 RemoveUsedItem:
-	ld hl, wNumBagItems
 	ld a, 1 ; one item
+	jr RemoveItemsFromBag
+
+; local tweak: remove as many as were applied
+RemoveAppliedItems:
+	ld a, [wItemUseCount]
+RemoveItemsFromBag:
 	ld [wItemQuantity], a
+	ld hl, wNumBagItems
 	jp RemoveItemFromInventory
 
 ItemUseNoEffect:

@@ -296,6 +296,7 @@ SECTION "Engine Spillover", ROMX
 
 INCLUDE "engine/menus/item_descriptions.asm"
 INCLUDE "engine/gfx/animated_tiles_code.asm"
+INCLUDE "engine/items/multi_use.asm"
 
 
 SECTION "Itemfinder 1", ROMX

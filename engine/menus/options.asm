@@ -37,7 +37,7 @@ OptionMenuJumpTable:
 	dw OptionsMenu_SpeakerSettings
 	dw OptionsMenu_GBPrinterBrightness
 	dw OptionsMenu_WildEncounters
-	dw OptionsMenu_Dummy
+	dw OptionsMenu_RematchLevel
 	dw OptionsMenu_Cancel
 
 OptionsMenu_TextSpeed:
@@ -383,9 +383,49 @@ WildEncountersAllText:
 WildEncountersNewText:
 	db "NEW@"
 
-OptionsMenu_Dummy:
+OptionsMenu_RematchLevel:
+; local tweak: level of rematch battles, 50% to 130%. Left lowers, right raises, no wrap.
+	farcall GetRematchSetting ; e = setting
+	ldh a, [hJoy5]
+	bit BIT_D_RIGHT, a
+	jr z, .notRight
+	ld a, e
+	cp NUM_REMATCH_SETTINGS - 1
+	jr z, .display
+	inc e
+	jr .save
+.notRight
+	bit BIT_D_LEFT, a
+	jr z, .display
+	ld a, e
+	and a
+	jr z, .display
+	dec e
+.save
+	ld a, e
+	sub REMATCH_DEFAULT_SETTING
+	ld [wRematchLevel], a
+.display
+	ld a, e
+	ld hl, RematchLevelStrings
+	ld bc, REMATCH_STRING_LENGTH
+	call AddNTimes
+	ld d, h
+	ld e, l
+	hlcoord 11, 14
+	call PlaceString
 	and a
 	ret
+
+; indexed by the setting: the percentage and the level of the strongest Pokémon (no % in the font)
+DEF REMATCH_STRING_LENGTH EQU 9 ; 8 characters and the terminator
+RematchLevelStrings:
+FOR setting, NUM_REMATCH_SETTINGS
+DEF rematch_percent = REMATCH_MIN_PERCENT + setting * REMATCH_PERCENT_STEP
+DEF rematch_level = REMATCH_TOP_LEVEL * rematch_percent / 100
+	db STRFMT("%3d L%-3d@", rematch_percent, rematch_level)
+ENDR
+	assert @ - RematchLevelStrings == NUM_REMATCH_SETTINGS * REMATCH_STRING_LENGTH
 
 OptionsMenu_Cancel:
 	ldh a, [hJoy5]
@@ -414,21 +454,11 @@ OptionsControl:
 	scf
 	ret
 .doNotWrapAround
-	cp $5
-	jr c, .regularIncrement
-	ld [hl], $6
-.regularIncrement
 	inc [hl]
 	scf
 	ret
 .pressedUp
 	ld a, [hl]
-	cp $7
-	jr nz, .doNotMoveCursorToPrintOption
-	ld [hl], $5
-	scf
-	ret
-.doNotMoveCursorToPrintOption
 	and a
 	jr nz, .regularDecrement
 	ld [hl], $8
@@ -465,7 +495,7 @@ InitOptionsMenu:
 	call PlaceString
 	xor a
 	ld [wOptionsCursorLocation], a
-	ld c, 6 ; the number of options to loop through
+	ld c, 7 ; the number of options to loop through
 .loop
 	push bc
 	call GetOptionPointer ; updates the next option
@@ -487,7 +517,8 @@ AllOptionsText:
 	next "BATTLESTYLE:"
 	next "SOUND:"
 	next "PRINT:"
-	next "ENCOUNTERS :@"
+	next "ENCOUNTERS :"
+	next "REMATCH:@"
 
 OptionMenuCancelText:
 	db "CANCEL@"
