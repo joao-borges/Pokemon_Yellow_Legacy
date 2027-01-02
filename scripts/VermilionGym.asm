@@ -169,6 +169,8 @@ VermilionGymLTSurgeText:
 	ld [wCurOpponent], a
 	ld a, 2
 	ld [wTrainerNo], a
+	ld a, $3
+	ld [wGymLeaderNo], a
 	ld a, $4 ; new script
 	ld [wVermilionGymCurScript], a
 	ld [wCurMapScript], a

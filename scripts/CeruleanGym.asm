@@ -147,6 +147,8 @@ CeruleanGymMistyText:
 	ld [wCurOpponent], a
 	ld a, 2
 	ld [wTrainerNo], a
+	ld a, $2
+	ld [wGymLeaderNo], a
 	ld a, $4 ; new script
 	ld [wCeruleanGymCurScript], a
 	ld [wCurMapScript], a

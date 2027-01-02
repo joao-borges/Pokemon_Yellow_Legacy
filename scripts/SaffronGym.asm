@@ -160,6 +160,8 @@ SaffronGymSabrinaText:
 	ld [wCurOpponent], a
 	ld a, 3
 	ld [wTrainerNo], a
+	ld a, $6
+	ld [wGymLeaderNo], a
 	ld a, $4 ; new script
 	ld [wSaffronGymCurScript], a
 	ld [wCurMapScript], a

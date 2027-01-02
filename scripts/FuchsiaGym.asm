@@ -159,6 +159,8 @@ FuchsiaGymKogaText:
 	ld [wCurOpponent], a
 	ld a, 3
 	ld [wTrainerNo], a
+	ld a, $5
+	ld [wGymLeaderNo], a
 	ld a, $4 ; new script
 	ld [wFuchsiaGymCurScript], a
 	ld [wCurMapScript], a
